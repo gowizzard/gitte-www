@@ -1,4 +1,5 @@
 import { faviconSvg } from "./logo";
+import styles from "./styles.css" with { type: "text" };
 import { homePage, imprintPage, notFoundPage, privacyPage, type Assets } from "./pages";
 
 const FONT_PACKAGE = "@fontsource/jetbrains-mono/files/jetbrains-mono-latin";
@@ -9,7 +10,6 @@ const bundle = await Bun.build({ entrypoints: [`${import.meta.dir}/client.ts`], 
 if (!bundle.success) throw new AggregateError(bundle.logs, "Client build failed");
 
 const script = await bundle.outputs[0].text();
-const styles = await Bun.file(`${import.meta.dir}/styles.css`).text();
 
 const assets: Assets = {
   script: `/assets/app.${Bun.hash(script).toString(36)}.js`,
@@ -59,6 +59,13 @@ function binary(body: ArrayBuffer, type: string): Response {
   });
 }
 
+async function image(name: string, type: string): Promise<Response> {
+  const body = await Bun.file(`${import.meta.dir}/${name}`).arrayBuffer();
+  return new Response(body, {
+    headers: { "Content-Type": type, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" },
+  });
+}
+
 async function font(weight: number): Promise<Response> {
   const path = Bun.fileURLToPath(import.meta.resolve(`${FONT_PACKAGE}-${weight}-normal.woff2`));
   return binary(await Bun.file(path).arrayBuffer(), "font/woff2");
@@ -75,6 +82,7 @@ const routes = {
   "/fonts/jetbrains-mono-400.woff2": await font(400),
   "/fonts/jetbrains-mono-700.woff2": await font(700),
   "/favicon.svg": text(faviconSvg(), "image/svg+xml", "public, max-age=86400"),
+  "/social.jpg": await image("social.jpg", "image/jpeg"),
   "/robots.txt": text("User-agent: *\nAllow: /\n", "text/plain; charset=utf-8", "public, max-age=86400"),
 };
 

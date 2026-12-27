@@ -9,6 +9,8 @@
 - The font JetBrains Mono comes from the package `@fontsource/jetbrains-mono` and is served from `/fonts/`. It is not loaded from a third party, see the rules in `AGENTS.md`.
 - The favicon is generated from the paths in `src/logo.ts`. It is one rounded tile that follows the color scheme of the browser with a media query inside the SVG: black logo on white in light mode, white logo on black in dark mode. A second icon link with a `media` attribute was rejected because not every browser honours it there. The SVG response carries no Content-Security-Policy, otherwise its style would be blocked.
 - The copy button reads the visible Homebrew command without the prompt. If the Clipboard API is missing, which is the case on a page served without HTTPS, or the browser denies access, the client selects the command for manual copying. Without JavaScript the button stays hidden and the command remains selectable.
+- Every page names `src/social.jpg` as its preview image for link previews in chats and social networks. The address has to be absolute, so `SITE_URL` in `src/pages.ts` holds the domain. The image is 1280 by 640 pixels and was made by hand: a page with the same fonts, colors and one frame of `render()` was captured with a headless browser. It is a JPG because a PNG with few colors showed bands in the background glow. It does not update when the page design changes.
+- The stylesheet is imported as text, not read from disk, so `bun run dev` reloads when it changes.
 - Pages are in `src/pages.ts` as template strings. The site has no framework because it has three pages and no state.
 
 ## ASCII logo

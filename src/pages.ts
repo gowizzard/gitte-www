@@ -6,6 +6,7 @@ export type Assets = {
 };
 
 type Document = {
+  path: string;
   title: string;
   description: string;
   body: string;
@@ -17,8 +18,10 @@ const REPOSITORY_URL = "https://github.com/gowizzard/gitte";
 const ADDRESS =
   "<p>Jonas Kwiedor<br>c/o J&amp;J Ideenschmiede GmbH<br>Mercatorstraße 97<br>21502 Geesthacht<br>Germany</p>";
 const EMAIL = '<a href="mailto:mail@jonaskwiedor.de">mail@jonaskwiedor.de</a>';
+const SITE_URL = "https://gitte.dev";
 const INSTALL_COMMAND = "brew install gowizzard/tap/gitte";
 const TAGLINE = "The Git client for the terminal, built for developers and AI agents.";
+const SOCIAL_ALT = "Gitte, the Git client for the terminal, with its logo drawn in ASCII characters";
 
 function layout(assets: Assets, document: Document): string {
   return `<!doctype html>
@@ -33,6 +36,13 @@ ${document.index === false ? '<meta name="robots" content="noindex">\n' : ""}<me
 <meta property="og:title" content="${document.title}">
 <meta property="og:description" content="${document.description}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Gitte">
+<meta property="og:url" content="${SITE_URL}${document.path}">
+<meta property="og:image" content="${SITE_URL}/social.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="${SOCIAL_ALT}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,6 +73,7 @@ ${content}
 export function homePage(assets: Assets): string {
   const frame = render(0);
   return layout(assets, {
+    path: "/",
     title: "Gitte – the Git client for the terminal",
     description: TAGLINE,
     script: assets.script,
@@ -78,7 +89,7 @@ ${frame.accent}</pre>
 ${frame.glint}</pre>
 </div>
 <h1 class="wordmark">Gitte</h1>
-<p class="tagline">The Git client for the terminal,<br>built for developers and AI agents.</p>
+<p class="tagline">The Git client for the terminal, <br>built for developers and AI agents.</p>
 <div class="install">
 <code class="install__command"><span class="install__prompt" aria-hidden="true">$ </span><span data-command>${INSTALL_COMMAND}</span></code>
 <button class="install__copy" type="button" data-copy hidden aria-live="polite">copy</button>
@@ -91,6 +102,7 @@ ${frame.glint}</pre>
 
 export function imprintPage(assets: Assets): string {
   return layout(assets, {
+    path: "/imprint",
     title: "Imprint – Gitte",
     description: "Imprint of the Gitte website.",
     index: false,
@@ -112,6 +124,7 @@ ${ADDRESS}
 
 export function privacyPage(assets: Assets): string {
   return layout(assets, {
+    path: "/privacy",
     title: "Privacy – Gitte",
     description: "Privacy policy of the Gitte website.",
     index: false,
@@ -141,6 +154,7 @@ ${ADDRESS}
 
 export function notFoundPage(assets: Assets): string {
   return layout(assets, {
+    path: "/",
     title: "Not found – Gitte",
     description: "This page does not exist.",
     index: false,
