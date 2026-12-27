@@ -7,8 +7,8 @@
 - Script and stylesheet are served under `/assets/app.<hash>.<ext>` with the hash of their content and are cached forever. A change gives them a new address.
 - Pages, script, stylesheet, favicon and robots.txt are compressed with gzip once at startup and sent that way when the browser accepts it. Both variants set `Vary: Accept-Encoding` so caches can distinguish them.
 - The font JetBrains Mono comes from the package `@fontsource/jetbrains-mono` and is served from `/fonts/`. It is not loaded from a third party, see the rules in `AGENTS.md`.
-- The server generates light and dark favicon tiles from the same paths in `src/logo.ts`. The dark icon link uses a media query. Both SVGs use fill attributes and need no inline styles.
-- The copy button reads the visible Homebrew command without the prompt. If the browser denies clipboard access, the client selects the command for manual copying. With no Clipboard API, the button offers to select the command directly. Without JavaScript the command remains selectable.
+- The favicon is generated from the paths in `src/logo.ts`. It is one rounded tile that follows the color scheme of the browser with a media query inside the SVG: black logo on white in light mode, white logo on black in dark mode. A second icon link with a `media` attribute was rejected because not every browser honours it there. The SVG response carries no Content-Security-Policy, otherwise its style would be blocked.
+- The copy button reads the visible Homebrew command without the prompt. If the Clipboard API is missing, which is the case on a page served without HTTPS, or the browser denies access, the client selects the command for manual copying. Without JavaScript the button stays hidden and the command remains selectable.
 - Pages are in `src/pages.ts` as template strings. The site has no framework because it has three pages and no state.
 
 ## ASCII logo
@@ -20,7 +20,7 @@ The logo is not a video and not a list of recorded frames. Every frame is comput
 3. `rasterize()` fills the polygons with scanlines and the even-odd rule into a grid of 100 by 50 cells and stores how much of each cell is covered. Each polygon edge adds intersections only to the scanlines it crosses. The intersection lists are reused between shapes and frames.
 4. `render()` turns the coverage into characters and returns four layers of text on the same grid: `body` (white), `edge` (half covered cells, dimmed accent), `accent` (the bun) and `glint` (a highlight that passes over hair and glasses every six seconds).
 
-Trailing spaces and empty rows at the bottom of each layer are omitted. Each layer is 100ch wide with left-aligned text so shorter lines keep their original positions. The HTML parser strips one leading newline from a `<pre>`, so the template includes that newline before the frame content.
+Trailing spaces and empty rows at the bottom of each layer are omitted. The layers are left-aligned so shorter lines keep their positions. The HTML parser strips one leading newline from a `<pre>`, so the template includes that newline before the frame content.
 
 The four layers are four `<pre>` elements on top of each other, so a frame is written with `textContent` and no markup is built per frame. A layer is only written when its text changed, and the drawing has `contain: strict`, so a new frame never causes layout outside of it.
 

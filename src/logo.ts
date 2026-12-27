@@ -88,9 +88,9 @@ export const SHAPES: Shape[] = (Object.keys(PATHS) as Layer[]).map((layer) => ({
   polygons: flatten(PATHS[layer]),
 }));
 
-export function faviconSvg(dark = false): string {
+export function faviconSvg(): string {
   const paths = (Object.keys(PATHS) as Layer[]).map((layer) => `<path fill-rule="evenodd" d="${PATHS[layer]}"/>`);
-  const background = dark ? "#000" : "#fff";
-  const foreground = dark ? "#fff" : "#000";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_BOX} ${VIEW_BOX}"><title>Gitte</title><rect width="${VIEW_BOX}" height="${VIEW_BOX}" rx="104" fill="${background}"/><g fill="${foreground}" transform="translate(46 40) scale(0.82)">${paths.join("")}</g></svg>`;
+  const style =
+    "rect { fill: #fff } path { fill: #000 } @media (prefers-color-scheme: dark) { rect { fill: #000 } path { fill: #fff } }";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_BOX} ${VIEW_BOX}"><title>Gitte</title><style>${style}</style><rect width="${VIEW_BOX}" height="${VIEW_BOX}" rx="104"/><g transform="translate(46 40) scale(0.82)">${paths.join("")}</g></svg>`;
 }

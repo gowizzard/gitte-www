@@ -60,16 +60,15 @@ test("the visible install command is the only copy source and excludes the promp
   expect(html).toContain("data-copy hidden");
 });
 
-test("both favicon tiles load locally without inline styles or scripts", async () => {
+test("the favicon is one local tile that follows the color scheme", async () => {
   const html = await (await get("/")).text();
-  expect(html).toContain('media="(prefers-color-scheme: dark)"');
-  for (const path of ["/favicon.svg", "/favicon-dark.svg"]) {
-    expect(html).toContain(`href="${path}"`);
-    const response = await get(path);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("image/svg+xml");
-    const svg = await response.text();
-    expect(svg).not.toMatch(/<(style|script)\b|\sstyle=/i);
-    expect(svg).toContain(path === "/favicon.svg" ? '<g fill="#000"' : '<g fill="#fff"');
-  }
+  expect(html.split('rel="icon"')).toHaveLength(2);
+  expect(html).toContain('href="/favicon.svg"');
+  const response = await get("/favicon.svg");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toBe("image/svg+xml");
+  expect(response.headers.has("content-security-policy")).toBe(false);
+  const svg = await response.text();
+  expect(svg).toContain("@media (prefers-color-scheme: dark)");
+  expect(svg).not.toMatch(/<script\b/i);
 });

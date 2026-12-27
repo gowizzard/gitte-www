@@ -75,7 +75,6 @@ const routes = {
   "/fonts/jetbrains-mono-400.woff2": await font(400),
   "/fonts/jetbrains-mono-700.woff2": await font(700),
   "/favicon.svg": text(faviconSvg(), "image/svg+xml", "public, max-age=86400"),
-  "/favicon-dark.svg": text(faviconSvg(true), "image/svg+xml", "public, max-age=86400"),
   "/robots.txt": text("User-agent: *\nAllow: /\n", "text/plain; charset=utf-8", "public, max-age=86400"),
 };
 

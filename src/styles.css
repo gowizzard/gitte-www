@@ -89,8 +89,7 @@ a:focus-visible {
 .ascii__layer {
   position: absolute;
   inset: 0;
-  width: 100ch;
-  margin: 0 auto;
+  margin: 0;
   font: inherit;
   font-variant-ligatures: none;
   letter-spacing: 0;
