@@ -82,6 +82,7 @@ a:focus-visible {
   height: 60em;
   font-size: min(calc((100vw - 2rem) / 60), calc(58svh / 60), 11.5px);
   line-height: 1.2;
+  contain: strict;
   user-select: none;
 }
 

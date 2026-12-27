@@ -30,6 +30,8 @@ const coverage: Record<Layer, Float32Array> = {
   glasses: new Float32Array(COLS * ROWS),
 };
 
+const scratch = new Map<Float64Array, Float64Array>();
+
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
     m[0] * n[0] + m[2] * n[1],
@@ -69,7 +71,11 @@ function pose(time: number): Record<Layer, Matrix> {
 
 function rasterize(polygons: Float64Array[], matrix: Matrix, target: Float32Array): void {
   const transformed = polygons.map((polygon) => {
-    const points = new Float64Array(polygon.length);
+    let points = scratch.get(polygon);
+    if (!points) {
+      points = new Float64Array(polygon.length);
+      scratch.set(polygon, points);
+    }
     for (let i = 0; i < polygon.length; i += 2) {
       points[i] = matrix[0] * polygon[i] + matrix[2] * polygon[i + 1] + matrix[4];
       points[i + 1] = matrix[1] * polygon[i] + matrix[3] * polygon[i + 1] + matrix[5];

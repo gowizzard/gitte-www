@@ -34,6 +34,7 @@ ${document.index === false ? '<meta name="robots" content="noindex">\n' : ""}<me
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets.styles}">
 ${document.script ? `<script type="module" src="${document.script}"></script>\n` : ""}</head>
 <body>
