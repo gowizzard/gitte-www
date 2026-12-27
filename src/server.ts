@@ -28,12 +28,20 @@ const pageHeaders = {
 
 type Handler = (request: Request) => Response;
 
+function acceptsGzip(request: Request): boolean {
+  const encodings = request.headers.get("Accept-Encoding") ?? "";
+  return encodings.split(",").some((entry) => {
+    const match = /^gzip(?:\s*;\s*q=(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i.exec(entry.trim());
+    return match !== null && Number(match[1] ?? 1) > 0;
+  });
+}
+
 function negotiated(body: string, status: number, headers: Record<string, string>): Handler {
   const compressed = Bun.gzipSync(body);
   const plainHeaders = { ...headers, Vary: "Accept-Encoding" };
   const gzipHeaders = { ...plainHeaders, "Content-Encoding": "gzip" };
   return (request) =>
-    request.headers.get("Accept-Encoding")?.includes("gzip")
+    acceptsGzip(request)
       ? new Response(compressed, { status, headers: gzipHeaders })
       : new Response(body, { status, headers: plainHeaders });
 }
@@ -59,26 +67,37 @@ async function font(weight: number): Promise<Response> {
 
 const notFound = page(notFoundPage(assets), 404);
 
-const server = Bun.serve({
-  port: Number(process.env.PORT ?? 3000),
-  routes: {
-    "/": page(homePage(assets)),
-    "/imprint": page(imprintPage(assets)),
-    "/privacy": page(privacyPage(assets)),
-    [assets.script]: text(script, "text/javascript; charset=utf-8"),
-    [assets.styles]: text(styles, "text/css; charset=utf-8"),
-    "/fonts/jetbrains-mono-400.woff2": await font(400),
-    "/fonts/jetbrains-mono-700.woff2": await font(700),
-    "/favicon.svg": text(favicon, "image/svg+xml", "public, max-age=86400"),
-    "/robots.txt": text("User-agent: *\nAllow: /\n", "text/plain; charset=utf-8", "public, max-age=86400"),
-  },
-  fetch(request) {
-    const url = new URL(request.url);
-    if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
-      return Response.redirect(url.pathname.replace(/\/+$/, "") + url.search, 308);
-    }
-    return notFound(request);
-  },
-});
+const routes = {
+  "/": page(homePage(assets)),
+  "/imprint": page(imprintPage(assets)),
+  "/privacy": page(privacyPage(assets)),
+  [assets.script]: text(script, "text/javascript; charset=utf-8"),
+  [assets.styles]: text(styles, "text/css; charset=utf-8"),
+  "/fonts/jetbrains-mono-400.woff2": await font(400),
+  "/fonts/jetbrains-mono-700.woff2": await font(700),
+  "/favicon.svg": text(favicon, "image/svg+xml", "public, max-age=86400"),
+  "/robots.txt": text("User-agent: *\nAllow: /\n", "text/plain; charset=utf-8", "public, max-age=86400"),
+};
 
-console.log(`gitte-www listening on ${server.url}`);
+export function startServer(port: number, hostname?: string) {
+  return Bun.serve({
+    port,
+    hostname,
+    routes,
+    fetch(request) {
+      const url = new URL(request.url);
+      if (url.pathname.endsWith("/")) {
+        let end = url.pathname.length;
+        while (url.pathname[end - 1] === "/") end--;
+        const path = url.pathname.slice(0, end);
+        if (Object.hasOwn(routes, path)) return Response.redirect(path + url.search, 308);
+      }
+      return notFound(request);
+    },
+  });
+}
+
+if (import.meta.main) {
+  const server = startServer(Number(process.env.PORT ?? 3000));
+  console.log(`gitte-www listening on ${server.url}`);
+}
