@@ -7,7 +7,8 @@
 - Script and stylesheet are served under `/assets/app.<hash>.<ext>` with the hash of their content and are cached forever. A change gives them a new address.
 - Pages, script, stylesheet, favicon and robots.txt are compressed with gzip once at startup and sent that way when the browser accepts it. Both variants set `Vary: Accept-Encoding` so caches can distinguish them.
 - The font JetBrains Mono comes from the package `@fontsource/jetbrains-mono` and is served from `/fonts/`. It is not loaded from a third party, see the rules in `AGENTS.md`.
-- The favicon is generated from the paths in `src/logo.ts`. It is a rounded tile that follows the color scheme of the browser: black logo on white in light mode, white logo on black in dark mode.
+- The server generates light and dark favicon tiles from the same paths in `src/logo.ts`. The dark icon link uses a media query. Both SVGs use fill attributes and need no inline styles.
+- The copy button reads the visible Homebrew command without the prompt. If the browser denies clipboard access, the client selects the command for manual copying. With no Clipboard API, the button offers to select the command directly. Without JavaScript the command remains selectable.
 - Pages are in `src/pages.ts` as template strings. The site has no framework because it has three pages and no state.
 
 ## ASCII logo

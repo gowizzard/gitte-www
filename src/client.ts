@@ -40,16 +40,40 @@ reducedMotion.addEventListener("change", resume);
 resume();
 
 const copyButton = document.querySelector<HTMLButtonElement>("[data-copy]");
+const command = document.querySelector<HTMLElement>("[data-command]");
+const note = document.querySelector<HTMLElement>(".note");
 
-if (copyButton && navigator.clipboard) {
+if (copyButton && command && note) {
+  const originalNote = note.textContent;
+  let pending = false;
+  let reset: number | undefined;
+  const selectCommand = () => {
+    window.getSelection()?.selectAllChildren(command);
+    note.textContent = "Copy the selected command manually.";
+  };
+  const canCopy = typeof navigator.clipboard?.writeText === "function";
+  if (!canCopy) copyButton.textContent = "select";
   copyButton.hidden = false;
   copyButton.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(copyButton.dataset.copy ?? "");
-    copyButton.textContent = "copied";
-    copyButton.dataset.copied = "";
-    setTimeout(() => {
+    if (!canCopy) return selectCommand();
+    if (pending) return;
+    pending = true;
+    window.clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      note.textContent = originalNote;
+      copyButton.textContent = "copied";
+      copyButton.dataset.copied = "";
+      reset = window.setTimeout(() => {
+        copyButton.textContent = "copy";
+        delete copyButton.dataset.copied;
+      }, 1500);
+    } catch {
       copyButton.textContent = "copy";
       delete copyButton.dataset.copied;
-    }, 1500);
+      selectCommand();
+    } finally {
+      pending = false;
+    }
   });
 }

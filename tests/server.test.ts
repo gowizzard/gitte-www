@@ -51,3 +51,25 @@ test("gzip respects encoding tokens and zero quality values", async () => {
   expect(response.headers.get("vary")).toBe("Accept-Encoding");
   expect(new TextDecoder().decode(Bun.gunzipSync(await response.bytes()))).toBe(plain);
 });
+
+test("the visible install command is the only copy source and excludes the prompt", async () => {
+  const html = await (await get("/")).text();
+  const command = "brew install gowizzard/tap/gitte";
+  expect(html).toContain(`<span data-command>${command}</span>`);
+  expect(html.split(command)).toHaveLength(2);
+  expect(html).toContain("data-copy hidden");
+});
+
+test("both favicon tiles load locally without inline styles or scripts", async () => {
+  const html = await (await get("/")).text();
+  expect(html).toContain('media="(prefers-color-scheme: dark)"');
+  for (const path of ["/favicon.svg", "/favicon-dark.svg"]) {
+    expect(html).toContain(`href="${path}"`);
+    const response = await get(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/svg+xml");
+    const svg = await response.text();
+    expect(svg).not.toMatch(/<(style|script)\b|\sstyle=/i);
+    expect(svg).toContain(path === "/favicon.svg" ? '<g fill="#000"' : '<g fill="#fff"');
+  }
+});

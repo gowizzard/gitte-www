@@ -150,15 +150,18 @@ a:focus-visible {
 .install__command {
   font: inherit;
   overflow-wrap: anywhere;
+  -webkit-user-select: all;
   user-select: all;
 }
 
 .install__prompt {
   color: var(--accent);
+  -webkit-user-select: none;
   user-select: none;
 }
 
 .install__copy {
+  min-width: 4rem;
   padding: 0.1rem 0.5rem;
   border: 1px solid #3a3835;
   border-radius: 4px;
@@ -168,6 +171,13 @@ a:focus-visible {
   font-size: 0.75rem;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
+}
+
+@media (scripting: enabled) {
+  .install__copy[hidden] {
+    display: block;
+    visibility: hidden;
+  }
 }
 
 .install__copy:hover,
@@ -183,7 +193,7 @@ a:focus-visible {
 
 .note {
   margin: 0.75rem 0 0;
-  color: var(--faint);
+  color: var(--muted);
   font-size: 0.8125rem;
 }
 

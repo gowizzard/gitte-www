@@ -34,6 +34,7 @@ ${document.index === false ? '<meta name="robots" content="noindex">\n' : ""}<me
 <meta property="og:description" content="${document.description}">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets.styles}">
@@ -80,10 +81,10 @@ ${frame.glint}</pre>
 <h1 class="wordmark">Gitte</h1>
 <p class="tagline">The Git client for the terminal,<br>built for developers and AI agents.</p>
 <div class="install">
-<code class="install__command"><span class="install__prompt" aria-hidden="true">$ </span>${INSTALL_COMMAND}</code>
-<button class="install__copy" type="button" data-copy="${INSTALL_COMMAND}" hidden>copy</button>
+<code class="install__command"><span class="install__prompt" aria-hidden="true">$ </span><span data-command>${INSTALL_COMMAND}</span></code>
+<button class="install__copy" type="button" data-copy hidden aria-live="polite">copy</button>
 </div>
-<p class="note">Available on Homebrew for macOS and Linux.</p>
+<p class="note" role="status">Available on Homebrew for macOS and Linux.</p>
 <a class="link" href="${REPOSITORY_URL}" rel="noopener">GitHub &rarr;</a>
 </main>`,
   });

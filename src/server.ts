@@ -10,7 +10,6 @@ if (!bundle.success) throw new AggregateError(bundle.logs, "Client build failed"
 
 const script = await bundle.outputs[0].text();
 const styles = await Bun.file(`${import.meta.dir}/styles.css`).text();
-const favicon = faviconSvg();
 
 const assets: Assets = {
   script: `/assets/app.${Bun.hash(script).toString(36)}.js`,
@@ -75,7 +74,8 @@ const routes = {
   [assets.styles]: text(styles, "text/css; charset=utf-8"),
   "/fonts/jetbrains-mono-400.woff2": await font(400),
   "/fonts/jetbrains-mono-700.woff2": await font(700),
-  "/favicon.svg": text(favicon, "image/svg+xml", "public, max-age=86400"),
+  "/favicon.svg": text(faviconSvg(), "image/svg+xml", "public, max-age=86400"),
+  "/favicon-dark.svg": text(faviconSvg(true), "image/svg+xml", "public, max-age=86400"),
   "/robots.txt": text("User-agent: *\nAllow: /\n", "text/plain; charset=utf-8", "public, max-age=86400"),
 };
 
