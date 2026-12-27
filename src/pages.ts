@@ -102,6 +102,8 @@ ${ADDRESS}
 <p>Email: ${EMAIL}</p>
 <h2>Responsible for the content according to § 18 (2) MStV</h2>
 <p>Jonas Kwiedor, address as above</p>
+<h2>Typeface</h2>
+<p>This website uses JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors, licensed under the SIL Open Font License 1.1.</p>
 <h2>Consumer dispute resolution</h2>
 <p>I am neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>`,
     ),
