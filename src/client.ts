@@ -1,0 +1,36 @@
+import { render, type Frame } from "./ascii";
+
+const FRAME_INTERVAL = 1000 / 24;
+
+const layers = (["body", "edge", "accent", "glint"] as (keyof Frame)[]).map((name) => ({
+  name,
+  element: document.querySelector<HTMLElement>(`[data-layer="${name}"]`),
+}));
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let start: number | null = null;
+let last = 0;
+
+function tick(now: number): void {
+  if (reducedMotion.matches || document.hidden) {
+    start = null;
+    return;
+  }
+  if (start === null) start = now - last;
+  if (now - start - last >= FRAME_INTERVAL || last === 0) {
+    last = now - start;
+    const frame = render(last / 1000);
+    for (const layer of layers) {
+      if (layer.element) layer.element.textContent = frame[layer.name];
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+function resume(): void {
+  if (start === null && !reducedMotion.matches && !document.hidden) requestAnimationFrame(tick);
+}
+
+document.addEventListener("visibilitychange", resume);
+reducedMotion.addEventListener("change", resume);
+resume();
