@@ -67,10 +67,14 @@ export function homePage(assets: Assets): string {
     script: assets.script,
     body: `<main class="hero">
 <div class="ascii" role="img" aria-label="The Gitte logo, drawn in moving ASCII characters">
-<pre class="ascii__layer ascii__layer--body" data-layer="body" aria-hidden="true">${frame.body}</pre>
-<pre class="ascii__layer ascii__layer--edge" data-layer="edge" aria-hidden="true">${frame.edge}</pre>
-<pre class="ascii__layer ascii__layer--accent" data-layer="accent" aria-hidden="true">${frame.accent}</pre>
-<pre class="ascii__layer ascii__layer--glint" data-layer="glint" aria-hidden="true">${frame.glint}</pre>
+<pre class="ascii__layer ascii__layer--body" data-layer="body" aria-hidden="true">
+${frame.body}</pre>
+<pre class="ascii__layer ascii__layer--edge" data-layer="edge" aria-hidden="true">
+${frame.edge}</pre>
+<pre class="ascii__layer ascii__layer--accent" data-layer="accent" aria-hidden="true">
+${frame.accent}</pre>
+<pre class="ascii__layer ascii__layer--glint" data-layer="glint" aria-hidden="true">
+${frame.glint}</pre>
 </div>
 <h1 class="wordmark">Gitte</h1>
 <p class="tagline">The Git client for the terminal,<br>built for developers and AI agents.</p>

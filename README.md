@@ -20,6 +20,7 @@ The site is then available at `http://localhost:3000`. `bun run dev` reloads the
 | `bun run dev` | Start the server with hot reload and without page caching |
 | `bun run start` | Start the server for production |
 | `bun run typecheck` | Check the types |
+| `bun test` | Test the ASCII renderer and HTTP responses on a temporary loopback port |
 
 ## Configuration
 
