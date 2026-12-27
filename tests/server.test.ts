@@ -76,8 +76,8 @@ test("the favicon is one local tile that follows the color scheme", async () => 
 test("every page carries the social preview with an absolute address", async () => {
   for (const path of ["/", "/imprint", "/privacy"]) {
     const html = await (await get(path)).text();
-    expect(html).toContain('<meta property="og:image" content="https://gitte.dev/social.jpg">');
-    expect(html).toContain(`<meta property="og:url" content="https://gitte.dev${path}">`);
+    expect(html).toContain('<meta property="og:image" content="https://gitte.sh/social.jpg">');
+    expect(html).toContain(`<meta property="og:url" content="https://gitte.sh${path}">`);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
   }
   const response = await get("/social.jpg");

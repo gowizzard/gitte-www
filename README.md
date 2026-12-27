@@ -5,11 +5,11 @@
   </picture>
 </p>
 
-<h1 align="center">gitte.dev</h1>
+<h1 align="center">gitte.sh</h1>
 
 <p align="center"><strong>The website of Gitte, the Git client for the terminal.</strong></p>
 
-This repository contains the entire source of [gitte.dev](https://gitte.dev). Gitte itself lives in [gowizzard/gitte](https://github.com/gowizzard/gitte).
+This repository contains the entire source of [gitte.sh](https://gitte.sh). Gitte itself lives in [gowizzard/gitte](https://github.com/gowizzard/gitte).
 
 The site is one page: the Gitte logo as a moving ASCII drawing, the install command for Homebrew, and the legal pages `/imprint` and `/privacy`. It sets no cookies, has no tracking and loads nothing from third parties.
 

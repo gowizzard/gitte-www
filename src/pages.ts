@@ -18,7 +18,7 @@ const REPOSITORY_URL = "https://github.com/gowizzard/gitte";
 const ADDRESS =
   "<p>Jonas Kwiedor<br>c/o J&amp;J Ideenschmiede GmbH<br>Mercatorstraße 97<br>21502 Geesthacht<br>Germany</p>";
 const EMAIL = '<a href="mailto:mail@jonaskwiedor.de">mail@jonaskwiedor.de</a>';
-const SITE_URL = "https://gitte.dev";
+const SITE_URL = "https://gitte.sh";
 const INSTALL_COMMAND = "brew install gowizzard/tap/gitte";
 const TAGLINE = "The Git client for the terminal, built for developers and AI agents.";
 const SOCIAL_ALT = "Gitte, the Git client for the terminal, with its logo drawn in ASCII characters";
@@ -39,8 +39,8 @@ ${document.index === false ? '<meta name="robots" content="noindex">\n' : ""}<me
 <meta property="og:site_name" content="Gitte">
 <meta property="og:url" content="${SITE_URL}${document.path}">
 <meta property="og:image" content="${SITE_URL}/social.jpg">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="2560">
+<meta property="og:image:height" content="1280">
 <meta property="og:image:alt" content="${SOCIAL_ALT}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
