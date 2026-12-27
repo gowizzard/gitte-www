@@ -38,3 +38,18 @@ function resume(): void {
 document.addEventListener("visibilitychange", resume);
 reducedMotion.addEventListener("change", resume);
 resume();
+
+const copyButton = document.querySelector<HTMLButtonElement>("[data-copy]");
+
+if (copyButton && navigator.clipboard) {
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(copyButton.dataset.copy ?? "");
+    copyButton.textContent = "copied";
+    copyButton.dataset.copied = "";
+    setTimeout(() => {
+      copyButton.textContent = "copy";
+      delete copyButton.dataset.copied;
+    }, 1500);
+  });
+}

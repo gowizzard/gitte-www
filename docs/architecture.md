@@ -7,7 +7,7 @@
 - Script and stylesheet are served under `/assets/app.<hash>.<ext>` with the hash of their content and are cached forever. A change gives them a new address.
 - Pages, script, stylesheet and favicon are compressed with gzip once at startup and sent that way when the browser accepts it. The server does this itself because `Bun.serve` does not compress responses.
 - The font JetBrains Mono comes from the package `@fontsource/jetbrains-mono` and is served from `/fonts/`. It is not loaded from a third party, see the rules in `AGENTS.md`.
-- The favicon is generated from the paths in `src/logo.ts` and follows the color scheme of the browser.
+- The favicon is generated from the paths in `src/logo.ts`. It is a rounded tile that follows the color scheme of the browser: black logo on white in light mode, white logo on black in dark mode.
 - Pages are in `src/pages.ts` as template strings. The site has no framework because it has three pages and no state.
 
 ## ASCII logo

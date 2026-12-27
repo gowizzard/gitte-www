@@ -17,6 +17,7 @@ const REPOSITORY_URL = "https://github.com/gowizzard/gitte";
 const ADDRESS =
   "<p>Jonas Kwiedor<br>c/o J&amp;J Ideenschmiede GmbH<br>Mercatorstraße 97<br>21502 Geesthacht<br>Germany</p>";
 const EMAIL = '<a href="mailto:mail@jonaskwiedor.de">mail@jonaskwiedor.de</a>';
+const INSTALL_COMMAND = "brew install gowizzard/tap/gitte";
 const TAGLINE = "The Git client for the terminal, built for developers and AI agents.";
 
 function layout(assets: Assets, document: Document): string {
@@ -74,7 +75,11 @@ export function homePage(assets: Assets): string {
 </div>
 <h1 class="wordmark">Gitte</h1>
 <p class="tagline">The Git client for the terminal,<br>built for developers and AI agents.</p>
-<p class="soon"><span class="soon__prompt" aria-hidden="true">$</span> coming soon<span class="soon__cursor" aria-hidden="true"></span></p>
+<div class="install">
+<code class="install__command"><span class="install__prompt" aria-hidden="true">$ </span>${INSTALL_COMMAND}</code>
+<button class="install__copy" type="button" data-copy="${INSTALL_COMMAND}" hidden>copy</button>
+</div>
+<p class="note">Available on Homebrew for macOS and Linux.</p>
 <a class="link" href="${REPOSITORY_URL}" rel="noopener">GitHub &rarr;</a>
 </main>`,
   });

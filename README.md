@@ -1,6 +1,6 @@
 # gitte-www
 
-The website of [Gitte](https://github.com/gowizzard/gitte), the Git client for the terminal. For now it is a single page with the logo as a moving ASCII drawing and a "coming soon" note, plus the legal pages `/imprint` and `/privacy`.
+The website of [Gitte](https://github.com/gowizzard/gitte), the Git client for the terminal. It is a single page with the logo as a moving ASCII drawing and the install command for Homebrew, plus the legal pages `/imprint` and `/privacy`.
 
 ## Requirements
 

@@ -1,4 +1,4 @@
-import { logoSvg } from "./logo";
+import { faviconSvg } from "./logo";
 import { homePage, imprintPage, notFoundPage, privacyPage, type Assets } from "./pages";
 
 const FONT_PACKAGE = "@fontsource/jetbrains-mono/files/jetbrains-mono-latin";
@@ -10,10 +10,7 @@ if (!bundle.success) throw new AggregateError(bundle.logs, "Client build failed"
 
 const script = await bundle.outputs[0].text();
 const styles = await Bun.file(`${import.meta.dir}/styles.css`).text();
-const favicon = logoSvg("#000").replace(
-  "<title>",
-  "<style>@media (prefers-color-scheme: dark) { path { fill: #fff } }</style><title>",
-);
+const favicon = faviconSvg();
 
 const assets: Assets = {
   script: `/assets/app.${Bun.hash(script).toString(36)}.js`,
