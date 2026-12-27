@@ -1,6 +1,6 @@
 # gitte-www
 
-The website of [Gitte](https://github.com/gowizzard/gitte), the Git client for the terminal. For now it is a single page with the logo as a moving ASCII drawing and a "coming soon" note, plus the legal pages `/imprint` and `/privacy`.
+The website of [Gitte](https://github.com/gowizzard/gitte), the Git client for the terminal. It is a single page with the logo as a moving ASCII drawing and the install command for Homebrew, plus the legal pages `/imprint` and `/privacy`.
 
 ## Requirements
 
@@ -20,6 +20,7 @@ The site is then available at `http://localhost:3000`. `bun run dev` reloads the
 | `bun run dev` | Start the server with hot reload and without page caching |
 | `bun run start` | Start the server for production |
 | `bun run typecheck` | Check the types |
+| `bun test` | Test the ASCII renderer and HTTP responses on a temporary loopback port |
 
 ## Configuration
 

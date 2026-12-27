@@ -2,10 +2,10 @@ import { render, type Frame } from "./ascii";
 
 const FRAME_INTERVAL = 1000 / 24;
 
-const layers = (["body", "edge", "accent", "glint"] as (keyof Frame)[]).map((name) => ({
-  name,
-  element: document.querySelector<HTMLElement>(`[data-layer="${name}"]`),
-}));
+const layers = (["body", "edge", "accent", "glint"] as (keyof Frame)[]).map((name) => {
+  const element = document.querySelector<HTMLElement>(`[data-layer="${name}"]`);
+  return { name, element, text: element?.textContent ?? "" };
+});
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let start: number | null = null;
@@ -21,7 +21,11 @@ function tick(now: number): void {
     last = now - start;
     const frame = render(last / 1000);
     for (const layer of layers) {
-      if (layer.element) layer.element.textContent = frame[layer.name];
+      const text = frame[layer.name];
+      if (layer.element && layer.text !== text) {
+        layer.element.textContent = text;
+        layer.text = text;
+      }
     }
   }
   requestAnimationFrame(tick);
@@ -34,3 +38,25 @@ function resume(): void {
 document.addEventListener("visibilitychange", resume);
 reducedMotion.addEventListener("change", resume);
 resume();
+
+const copyButton = document.querySelector<HTMLButtonElement>("[data-copy]");
+const command = document.querySelector<HTMLElement>("[data-command]");
+
+if (copyButton && command) {
+  let reset: number | undefined;
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    window.clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      copyButton.textContent = "copied";
+      copyButton.dataset.copied = "";
+      reset = window.setTimeout(() => {
+        copyButton.textContent = "copy";
+        delete copyButton.dataset.copied;
+      }, 1500);
+    } catch {
+      window.getSelection()?.selectAllChildren(command);
+    }
+  });
+}

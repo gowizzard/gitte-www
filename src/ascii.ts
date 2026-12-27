@@ -30,6 +30,9 @@ const coverage: Record<Layer, Float32Array> = {
   glasses: new Float32Array(COLS * ROWS),
 };
 
+const scanlines = Array.from({ length: ROWS * SUBSAMPLES }, (): number[] => []);
+const scratch = new Map<Float64Array, Float64Array>();
+
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
     m[0] * n[0] + m[2] * n[1],
@@ -68,30 +71,32 @@ function pose(time: number): Record<Layer, Matrix> {
 }
 
 function rasterize(polygons: Float64Array[], matrix: Matrix, target: Float32Array): void {
-  const transformed = polygons.map((polygon) => {
-    const points = new Float64Array(polygon.length);
+  for (const crossings of scanlines) crossings.length = 0;
+  for (const polygon of polygons) {
+    let points = scratch.get(polygon);
+    if (!points) {
+      points = new Float64Array(polygon.length);
+      scratch.set(polygon, points);
+    }
     for (let i = 0; i < polygon.length; i += 2) {
       points[i] = matrix[0] * polygon[i] + matrix[2] * polygon[i + 1] + matrix[4];
       points[i + 1] = matrix[1] * polygon[i] + matrix[3] * polygon[i + 1] + matrix[5];
     }
-    return points;
-  });
-
-  const crossings: number[] = [];
-  for (let line = 0; line < ROWS * SUBSAMPLES; line++) {
-    const y = ((line + 0.5) * CELL_HEIGHT) / SUBSAMPLES;
-    crossings.length = 0;
-    for (const points of transformed) {
-      const count = points.length;
-      for (let i = 0; i < count; i += 2) {
-        const j = (i + 2) % count;
-        const y0 = points[i + 1];
-        const y1 = points[j + 1];
-        if (y0 <= y !== y1 <= y) {
-          crossings.push(points[i] + ((y - y0) / (y1 - y0)) * (points[j] - points[i]));
-        }
+    for (let i = 0; i < points.length; i += 2) {
+      const j = (i + 2) % points.length;
+      const y0 = points[i + 1];
+      const y1 = points[j + 1];
+      const first = Math.max(0, Math.ceil((Math.min(y0, y1) * SUBSAMPLES) / CELL_HEIGHT - 0.5));
+      const end = Math.min(scanlines.length, Math.ceil((Math.max(y0, y1) * SUBSAMPLES) / CELL_HEIGHT - 0.5));
+      for (let line = first; line < end; line++) {
+        const y = ((line + 0.5) * CELL_HEIGHT) / SUBSAMPLES;
+        scanlines[line].push(points[i] + ((y - y0) / (y1 - y0)) * (points[j] - points[i]));
       }
     }
+  }
+
+  for (let line = 0; line < scanlines.length; line++) {
+    const crossings = scanlines[line];
     if (crossings.length < 2) continue;
     crossings.sort((a, b) => a - b);
     const row = Math.floor(line / SUBSAMPLES) * COLS;
@@ -145,33 +150,25 @@ export function render(time: number): Frame {
       const glasses = coverage.glasses[cell];
       const total = Math.min(1, hair + bun + needles + glasses);
 
-      let bodyChar = " ";
-      let edgeChar = " ";
-      let accentChar = " ";
-      let glintChar = " ";
-
-      if (total >= EMPTY_BELOW) {
-        const shimmer = Math.abs(col + row * 2 - glintAt) < 4.5;
-        const flow = 0.5 + 0.5 * Math.sin(col * 0.17 + row * 0.26 - time * 1.5 + 2 * Math.sin(row * 0.15 + time * 0.5));
-        const noise = 0.7 * flow + 0.3 * hash(col, row, twinkle);
-        if (total < SOLID_FROM) {
-          edgeChar = pick(EDGE, (total - EMPTY_BELOW) / (SOLID_FROM - EMPTY_BELOW));
-        } else if (bun >= hair && bun >= needles && bun >= glasses) {
-          accentChar = pick(YARN, noise);
-        } else if (glasses >= hair && glasses >= needles) {
-          if (shimmer) glintChar = "#";
-          else bodyChar = noise > 0.35 ? "@" : "$";
-        } else if (shimmer && hair > needles) {
-          glintChar = pick(FILL, noise);
-        } else {
-          bodyChar = pick(FILL, noise);
-        }
+      if (total < EMPTY_BELOW) continue;
+      if (total < SOLID_FROM) {
+        edgeLine = edgeLine.padEnd(col) + pick(EDGE, (total - EMPTY_BELOW) / (SOLID_FROM - EMPTY_BELOW));
+        continue;
       }
 
-      bodyLine += bodyChar;
-      edgeLine += edgeChar;
-      accentLine += accentChar;
-      glintLine += glintChar;
+      const shimmer = Math.abs(col + row * 2 - glintAt) < 4.5;
+      const flow = 0.5 + 0.5 * Math.sin(col * 0.17 + row * 0.26 - time * 1.5 + 2 * Math.sin(row * 0.15 + time * 0.5));
+      const noise = 0.7 * flow + 0.3 * hash(col, row, twinkle);
+      if (bun >= hair && bun >= needles && bun >= glasses) {
+        accentLine = accentLine.padEnd(col) + pick(YARN, noise);
+      } else if (glasses >= hair && glasses >= needles) {
+        if (shimmer) glintLine = glintLine.padEnd(col) + "#";
+        else bodyLine = bodyLine.padEnd(col) + (noise > 0.35 ? "@" : "$");
+      } else if (shimmer && hair > needles) {
+        glintLine = glintLine.padEnd(col) + pick(FILL, noise);
+      } else {
+        bodyLine = bodyLine.padEnd(col) + pick(FILL, noise);
+      }
     }
     body.push(bodyLine);
     edge.push(edgeLine);
@@ -179,5 +176,10 @@ export function render(time: number): Frame {
     glint.push(glintLine);
   }
 
-  return { body: body.join("\n"), edge: edge.join("\n"), accent: accent.join("\n"), glint: glint.join("\n") };
+  return {
+    body: body.join("\n").trimEnd(),
+    edge: edge.join("\n").trimEnd(),
+    accent: accent.join("\n").trimEnd(),
+    glint: glint.join("\n").trimEnd(),
+  };
 }

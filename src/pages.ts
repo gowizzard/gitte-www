@@ -17,6 +17,7 @@ const REPOSITORY_URL = "https://github.com/gowizzard/gitte";
 const ADDRESS =
   "<p>Jonas Kwiedor<br>c/o J&amp;J Ideenschmiede GmbH<br>Mercatorstraße 97<br>21502 Geesthacht<br>Germany</p>";
 const EMAIL = '<a href="mailto:mail@jonaskwiedor.de">mail@jonaskwiedor.de</a>';
+const INSTALL_COMMAND = "brew install gowizzard/tap/gitte";
 const TAGLINE = "The Git client for the terminal, built for developers and AI agents.";
 
 function layout(assets: Assets, document: Document): string {
@@ -34,6 +35,7 @@ ${document.index === false ? '<meta name="robots" content="noindex">\n' : ""}<me
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets.styles}">
 ${document.script ? `<script type="module" src="${document.script}"></script>\n` : ""}</head>
 <body>
@@ -66,14 +68,22 @@ export function homePage(assets: Assets): string {
     script: assets.script,
     body: `<main class="hero">
 <div class="ascii" role="img" aria-label="The Gitte logo, drawn in moving ASCII characters">
-<pre class="ascii__layer ascii__layer--body" data-layer="body" aria-hidden="true">${frame.body}</pre>
-<pre class="ascii__layer ascii__layer--edge" data-layer="edge" aria-hidden="true">${frame.edge}</pre>
-<pre class="ascii__layer ascii__layer--accent" data-layer="accent" aria-hidden="true">${frame.accent}</pre>
-<pre class="ascii__layer ascii__layer--glint" data-layer="glint" aria-hidden="true">${frame.glint}</pre>
+<pre class="ascii__layer ascii__layer--body" data-layer="body" aria-hidden="true">
+${frame.body}</pre>
+<pre class="ascii__layer ascii__layer--edge" data-layer="edge" aria-hidden="true">
+${frame.edge}</pre>
+<pre class="ascii__layer ascii__layer--accent" data-layer="accent" aria-hidden="true">
+${frame.accent}</pre>
+<pre class="ascii__layer ascii__layer--glint" data-layer="glint" aria-hidden="true">
+${frame.glint}</pre>
 </div>
 <h1 class="wordmark">Gitte</h1>
 <p class="tagline">The Git client for the terminal,<br>built for developers and AI agents.</p>
-<p class="soon"><span class="soon__prompt" aria-hidden="true">$</span> coming soon<span class="soon__cursor" aria-hidden="true"></span></p>
+<div class="install">
+<code class="install__command"><span class="install__prompt" aria-hidden="true">$ </span><span data-command>${INSTALL_COMMAND}</span></code>
+<button class="install__copy" type="button" data-copy hidden aria-live="polite">copy</button>
+</div>
+<p class="note">Available on Homebrew for macOS and Linux.</p>
 <a class="link" href="${REPOSITORY_URL}" rel="noopener">GitHub &rarr;</a>
 </main>`,
   });

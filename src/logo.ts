@@ -88,7 +88,9 @@ export const SHAPES: Shape[] = (Object.keys(PATHS) as Layer[]).map((layer) => ({
   polygons: flatten(PATHS[layer]),
 }));
 
-export function logoSvg(fill: string): string {
+export function faviconSvg(): string {
   const paths = (Object.keys(PATHS) as Layer[]).map((layer) => `<path fill-rule="evenodd" d="${PATHS[layer]}"/>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_BOX} ${VIEW_BOX}" fill="${fill}"><title>Gitte</title>${paths.join("")}</svg>`;
+  const style =
+    "rect { fill: #fff } path { fill: #000 } @media (prefers-color-scheme: dark) { rect { fill: #000 } path { fill: #fff } }";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_BOX} ${VIEW_BOX}"><title>Gitte</title><style>${style}</style><rect width="${VIEW_BOX}" height="${VIEW_BOX}" rx="104"/><g transform="translate(46 40) scale(0.82)">${paths.join("")}</g></svg>`;
 }
