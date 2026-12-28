@@ -26,4 +26,6 @@ test("the static build keeps the security policy for pages and leaves the favico
   expect(htaccess).toContain("ErrorDocument 404 /404.html");
   expect(htaccess).toContain('<FilesMatch "\\.html$">');
   expect(htaccess).toContain("default-src 'none'");
+  expect(htaccess).toContain('<FilesMatch "^app\\.[a-z0-9]+\\.(js|css)$|\\.woff2$">');
+  expect(htaccess).toContain('Header set Cache-Control "public, max-age=31536000, immutable"');
 });

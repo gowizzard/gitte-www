@@ -9,6 +9,13 @@ function htaccess(): string {
 <IfModule mod_headers.c>
 <FilesMatch "\\.html$">
 ${headers}
+Header set Cache-Control "public, max-age=300"
+</FilesMatch>
+<FilesMatch "^app\\.[a-z0-9]+\\.(js|css)$|\\.woff2$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\\.(svg|jpg|txt)$">
+Header set Cache-Control "public, max-age=86400"
 </FilesMatch>
 </IfModule>
 `;
