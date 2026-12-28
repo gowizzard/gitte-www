@@ -2,7 +2,9 @@
 
 ## Server
 
-`src/server.ts` is the only entry point. At startup it bundles `src/client.ts` for the browser with `Bun.build`, reads `src/styles.css`, renders all pages once and registers the routes with `Bun.serve`. Only a registered route can be the target of a trailing-slash redirect. Unknown paths return the 404 page directly. There is no build step and no output folder.
+`src/site.ts` holds everything the site consists of: it bundles `src/client.ts` for the browser with `Bun.build`, reads `src/styles.css` and renders all pages once. Two entry points use it. `src/server.ts` registers the routes with `Bun.serve` and is used for development. `src/build.ts` writes the same content as files into `dist/`, which is what production serves.
+
+In the server only a registered route can be the target of a trailing-slash redirect, and unknown paths return the 404 page directly.
 
 - Script and stylesheet are served under `/assets/app.<hash>.<ext>` with the hash of their content and are cached forever. A change gives them a new address.
 - Pages, script, stylesheet, favicon and robots.txt are compressed with gzip once at startup and sent that way when the browser accepts it. Both variants set `Vary: Accept-Encoding` so caches can distinguish them.
@@ -29,3 +31,11 @@ The four layers are four `<pre>` elements on top of each other, so a frame is wr
 The server renders the frame for time 0 into the page, so the logo is visible without JavaScript. The browser continues from the same frame at 24 frames per second, stops while the tab is hidden and does not animate with `prefers-reduced-motion`.
 
 A cell is 0.6em wide and 1.2em high, which is the cell of JetBrains Mono at a line height of 1.2. The size of the drawing in `src/styles.css` (60em by 60em) follows from the grid. When `COLS` or `ROWS` change, the stylesheet has to change with them.
+
+## Static build
+
+Decided on 2026-12-27: production serves the files from `bun run build`, not the Bun server. Every page is the same for every visitor and the animation runs in the browser, so nothing has to be computed per request, and the web host needs neither Bun nor Node.js. Compression and cache lifetimes are left to the host.
+
+- `/imprint` and `/privacy` are written as `imprint/index.html` and `privacy/index.html`, so the addresses work on any host without rewrite rules. A host that serves folders redirects `/imprint` to `/imprint/`, the development server does the opposite.
+- `dist/.htaccess` tells Apache to serve `404.html` for unknown paths and sets the security headers of `src/site.ts` for HTML files only. The favicon must stay without the Content-Security-Policy, see above. A host that ignores `.htaccess` needs the same headers in its own configuration.
+- The 404 page is one file for every unknown path, so it cannot contain the requested path. `src/client.ts` fills it in from `location.pathname` as text. Without JavaScript the page shows a placeholder.

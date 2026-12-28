@@ -38,6 +38,13 @@ test("HTML responses, including errors, keep the site's security policy", async 
   }
 });
 
+test("the error page shows the requested path only through the script", async () => {
+  const html = await (await get("/missing/<b>")).text();
+  expect(html).toContain("<span data-path>this-page</span>");
+  expect(html).not.toContain("/missing");
+  expect(html).toContain('<script type="module"');
+});
+
 test("gzip respects encoding tokens and zero quality values", async () => {
   const plain = await (await get("/")).text();
   for (const encoding of ["gzip;q=0", "br, gzip; q=0.000", "notgzip"]) {

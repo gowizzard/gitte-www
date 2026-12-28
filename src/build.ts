@@ -1,0 +1,40 @@
+import { mkdir, rm } from "node:fs/promises";
+import { assets, favicon, fontFile, fontWeights, notFound, pages, robots, script, securityHeaders, socialImage, styles } from "./site";
+
+function htaccess(): string {
+  const headers = Object.entries(securityHeaders)
+    .map(([name, value]) => `Header always set ${name} "${value}"`)
+    .join("\n");
+  return `ErrorDocument 404 /404.html
+<IfModule mod_headers.c>
+<FilesMatch "\\.html$">
+${headers}
+</FilesMatch>
+</IfModule>
+`;
+}
+
+export async function build(directory: string): Promise<void> {
+  await rm(directory, { recursive: true, force: true });
+  await mkdir(directory, { recursive: true });
+  const write = (path: string, body: string | Blob) => Bun.write(`${directory}${path}`, body);
+  for (const [path, html] of Object.entries(pages)) {
+    await write(path === "/" ? "/index.html" : `${path}/index.html`, html);
+  }
+  await write("/404.html", notFound);
+  await write(assets.script, script);
+  await write(assets.styles, styles);
+  await write("/favicon.svg", favicon);
+  await write("/robots.txt", robots);
+  await write("/social.jpg", socialImage());
+  await write("/.htaccess", htaccess());
+  for (const weight of fontWeights) {
+    await write(`/fonts/jetbrains-mono-${weight}.woff2`, fontFile(weight));
+  }
+}
+
+if (import.meta.main) {
+  const directory = `${import.meta.dir}/../dist`;
+  await build(directory);
+  console.log(`gitte-www built into ${Bun.fileURLToPath(new URL(directory, "file://"))}`);
+}

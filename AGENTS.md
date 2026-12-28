@@ -1,16 +1,19 @@
 # gitte-www
 
-Website of Gitte, the Git client for the terminal. A Bun server renders three pages: the landing page with the animated ASCII logo, `/imprint` and `/privacy`.
+Website of Gitte, the Git client for the terminal. Bun renders three pages: the landing page with the animated ASCII logo, `/imprint` and `/privacy`. Production serves them as static files from `bun run build`, the Bun server is for development.
 
 ## Commands
 
 - `bun run dev`: starts the server on port 3000 with hot reload
-- `bun run start`: starts the server for production
+- `bun run build`: writes the static site into `dist/`, this is what production serves
+- `bun run start`: starts the server with production caching
+- `bun test`: runs the tests
 - `bun run typecheck`: checks the types
 
 ## Rules
 
-- The privacy policy in `src/pages.ts` states that the site sets no cookies, has no tracking and loads nothing from third parties. Anything that changes this (analytics, a CDN, embedded media, external fonts) needs a new privacy text in the same change. The Content-Security-Policy in `src/server.ts` enforces it with `'self'` only.
+- The texts of `/imprint` and `/privacy` come from the eRecht24 generator and are used word for word, the privacy policy is in `src/privacy.ts`. Do not reword them. They cover hosting at Hetzner, server log files and contact by e-mail or phone, nothing else.
+- The site sets no cookies, has no tracking and loads nothing from third parties. Anything that changes this (analytics, a CDN, embedded media, external fonts, another host) needs a newly generated privacy text in the same change. The Content-Security-Policy in `src/site.ts` enforces it with `'self'` only.
 - No inline scripts and no inline styles, the Content-Security-Policy blocks them.
 - `src/ascii.ts` and `src/logo.ts` run on the server and in the browser. They must not use DOM or Bun APIs.
 - The characters of the ASCII ramps in `src/ascii.ts` are written into HTML without escaping. Do not add `<`, `>` or `&`.

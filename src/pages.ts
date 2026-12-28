@@ -1,4 +1,5 @@
 import { render } from "./ascii";
+import { privacyPolicy } from "./privacy";
 
 export type Assets = {
   script: string;
@@ -15,9 +16,6 @@ type Document = {
 };
 
 const REPOSITORY_URL = "https://github.com/gowizzard/gitte";
-const ADDRESS =
-  "<p>Jonas Kwiedor<br>c/o J&amp;J Ideenschmiede GmbH<br>Mercatorstraße 97<br>21502 Geesthacht<br>Germany</p>";
-const EMAIL = '<a href="mailto:mail@jonaskwiedor.de">mail@jonaskwiedor.de</a>';
 const SITE_URL = "https://gitte.sh";
 const INSTALL_COMMAND = "brew install gowizzard/tap/gitte";
 const TAGLINE = "The Git client for the terminal, built for developers and AI agents.";
@@ -51,7 +49,7 @@ ${document.script ? `<script type="module" src="${document.script}"></script>\n`
 <body>
 ${document.body}
 <footer class="footer">
-<span>&copy; 2026 Jonas Kwiedor</span>
+<span>&copy; 2026 J&amp;J Ideenschmiede GmbH</span>
 <nav aria-label="Legal">
 <a href="/imprint">Imprint</a>
 <a href="/privacy">Privacy</a>
@@ -70,15 +68,9 @@ ${content}
 </main>`;
 }
 
-export function homePage(assets: Assets): string {
+function logo(): string {
   const frame = render(0);
-  return layout(assets, {
-    path: "/",
-    title: "Gitte – the Git client for the terminal",
-    description: TAGLINE,
-    script: assets.script,
-    body: `<main class="hero">
-<div class="ascii" role="img" aria-label="The Gitte logo, drawn in moving ASCII characters">
+  return `<div class="ascii" role="img" aria-label="The Gitte logo, drawn in moving ASCII characters">
 <pre class="ascii__layer ascii__layer--body" data-layer="body" aria-hidden="true">
 ${frame.body}</pre>
 <pre class="ascii__layer ascii__layer--edge" data-layer="edge" aria-hidden="true">
@@ -87,7 +79,18 @@ ${frame.edge}</pre>
 ${frame.accent}</pre>
 <pre class="ascii__layer ascii__layer--glint" data-layer="glint" aria-hidden="true">
 ${frame.glint}</pre>
-</div>
+</div>`;
+}
+
+export function homePage(assets: Assets): string {
+  return layout(assets, {
+    path: "/",
+    title: "Gitte – the Git client for the terminal",
+    description: TAGLINE,
+    script: assets.script,
+    body: `<main class="hero">
+${logo()}
+<div class="hero__content">
 <h1 class="wordmark">Gitte</h1>
 <p class="tagline">The Git client for the terminal, <br>built for developers and AI agents.</p>
 <div class="install">
@@ -96,6 +99,7 @@ ${frame.glint}</pre>
 </div>
 <p class="note">Available on Homebrew for macOS and Linux.</p>
 <a class="link" href="${REPOSITORY_URL}" rel="noopener">GitHub &rarr;</a>
+</div>
 </main>`,
   });
 }
@@ -103,21 +107,20 @@ ${frame.glint}</pre>
 export function imprintPage(assets: Assets): string {
   return layout(assets, {
     path: "/imprint",
-    title: "Imprint – Gitte",
-    description: "Imprint of the Gitte website.",
+    title: "Site Notice – Gitte",
+    description: "Site notice of the Gitte website.",
     index: false,
     body: legal(
-      "Imprint",
-      `<h2>Information according to § 5 DDG</h2>
-${ADDRESS}
+      "Site Notice",
+      `<p>J&amp;J Ideenschmiede GmbH<br>Mercatorstraße 97<br>21502 Geesthacht</p>
+<p>Commercial Register: HRB18325HL<br>Registration Court: Amtsgericht Lübeck</p>
+<p><strong>Represented by:</strong><br>Jan Droste<br>Jonas Kwiedor</p>
 <h2>Contact</h2>
-<p>Email: ${EMAIL}</p>
-<h2>Responsible for the content according to § 18 (2) MStV</h2>
-<p>Jonas Kwiedor, address as above</p>
-<h2>Typeface</h2>
-<p>This website uses JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors, licensed under the SIL Open Font License 1.1.</p>
-<h2>Consumer dispute resolution</h2>
-<p>I am neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>`,
+<p>Phone: +49 4152 8903730<br>E-mail: jonas.kwiedor@jj-ideenschmiede.de</p>
+<h2>VAT ID</h2>
+<p>Sales tax identification number according to Sect. 27 a of the Sales Tax Law:<br>DE321070987</p>
+<h2>Dispute resolution proceedings in front of a consumer arbitration board</h2>
+<p>We are not willing or obliged to participate in dispute resolution proceedings in front of a consumer arbitration board.</p>`,
     ),
   });
 }
@@ -129,25 +132,8 @@ export function privacyPage(assets: Assets): string {
     description: "Privacy policy of the Gitte website.",
     index: false,
     body: legal(
-      "Privacy policy",
-      `<h2>Controller</h2>
-${ADDRESS}
-<p>Email: ${EMAIL}</p>
-<h2>In short</h2>
-<p>This website sets no cookies, uses no analytics or tracking tools and loads no content from third parties. Fonts and scripts are delivered by the website's own server.</p>
-<h2>Server log files</h2>
-<p>When you open this website, your browser sends technically necessary data to the server: IP address, date and time of the request, the address requested, the amount of data transferred, the status code, and your browser and operating system. This data is processed to deliver the website and to keep it running securely. It is not combined with other data.</p>
-<p>The legal basis is Art. 6 (1) (f) GDPR. The legitimate interest is the stable and secure operation of the website. The log data is deleted as soon as it is no longer needed for this purpose.</p>
-<h2>Hosting</h2>
-<p>The website is hosted by a service provider that processes the data named above on my behalf. A data processing agreement according to Art. 28 GDPR is in place with the provider.</p>
-<h2>Contact</h2>
-<p>If you contact me by email, I process the details you provide in order to handle your request. The legal basis is Art. 6 (1) (b) GDPR where your request relates to a contract, and Art. 6 (1) (f) GDPR otherwise. The data is deleted once your request has been dealt with and no statutory retention periods apply.</p>
-<h2>Links to other websites</h2>
-<p>This website links to GitHub. Data is only transferred to GitHub once you follow the link. GitHub's privacy policy applies to the processing there.</p>
-<h2>Your rights</h2>
-<p>You have the right of access (Art. 15 GDPR), to rectification (Art. 16 GDPR), to erasure (Art. 17 GDPR), to restriction of processing (Art. 18 GDPR) and to data portability (Art. 20 GDPR). You can object to processing based on Art. 6 (1) (f) GDPR according to Art. 21 GDPR. A message to the address above is enough.</p>
-<p>You can also lodge a complaint with a data protection supervisory authority. The competent authority is the Unabhängiges Landeszentrum für Datenschutz Schleswig-Holstein (ULD), Holstenstraße 98, 24103 Kiel, Germany.</p>
-<p>Last updated: December 2026</p>`,
+      "Privacy Policy",
+      privacyPolicy(),
     ),
   });
 }
@@ -158,10 +144,16 @@ export function notFoundPage(assets: Assets): string {
     title: "Not found – Gitte",
     description: "This page does not exist.",
     index: false,
-    body: `<main class="hero hero--plain">
+    script: assets.script,
+    body: `<main class="hero">
+${logo()}
+<div class="hero__content">
 <h1 class="wordmark">404</h1>
-<p class="tagline">fatal: pathspec did not match any pages.</p>
+<p class="tagline">Gitte dropped a stitch.</p>
+<pre class="terminal"><span class="install__prompt" aria-hidden="true">$ </span>git checkout <span data-path>this-page</span>
+<span class="terminal__error">error: pathspec did not match any page known to Gitte</span></pre>
 <a class="link" href="/">&larr; back to Gitte</a>
+</div>
 </main>`,
   });
 }

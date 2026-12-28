@@ -39,6 +39,12 @@ document.addEventListener("visibilitychange", resume);
 reducedMotion.addEventListener("change", resume);
 resume();
 
+const missingPath = document.querySelector<HTMLElement>("[data-path]");
+if (missingPath) {
+  const path = location.pathname;
+  missingPath.textContent = path.length > 40 ? `${path.slice(0, 39)}…` : path;
+}
+
 const copyButton = document.querySelector<HTMLButtonElement>("[data-copy]");
 const command = document.querySelector<HTMLElement>("[data-command]");
 

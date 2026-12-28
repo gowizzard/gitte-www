@@ -33,7 +33,9 @@ Open [http://localhost:3000](http://localhost:3000) to view the site. The server
 | Command | Purpose |
 |---|---|
 | `bun run dev` | Start the server with hot reload and without page caching |
-| `bun run start` | Start the server for production |
+| `bun run build` | Write the static site into `dist/` |
+| `bun run start` | Start the server with production caching |
+| `bun test` | Run the tests |
 | `bun run typecheck` | Check the types |
 | `bun test` | Test the ASCII renderer and the HTTP responses on a temporary local port |
 
@@ -46,14 +48,14 @@ Open [http://localhost:3000](http://localhost:3000) to view the site. The server
 
 ## How it works
 
-A Bun server renders every page once at startup and serves it from memory. There is no framework and no build step.
+Bun renders every page once. In development a Bun server serves the pages from memory, for production `bun run build` writes them as plain files into `dist/`, so the web host needs neither Bun nor Node.js. There is no framework.
 
-The logo is not a video. Every frame is computed from the paths of the SVG logo: the head bobs, the knitting needles move against each other, and the result is drawn into a grid of 100 by 50 characters. The server renders the first frame into the page, so the logo is there without JavaScript, and the browser continues from it.
+The logo is not a video. Every frame is computed from the paths of the SVG logo: the head bobs, the knitting needles move against each other, and the result is drawn into a grid of 100 by 50 characters. The first frame is rendered into the page, so the logo is there without JavaScript, and the browser continues from it.
 
 [docs/architecture.md](docs/architecture.md) has the details.
 
 > [!IMPORTANT]
-> The privacy policy promises that the site sets no cookies, has no tracking and loads nothing from third parties. A change that adds analytics, a CDN, embedded media or external fonts needs a new privacy text in the same change.
+> The site sets no cookies, has no tracking and loads nothing from third parties, and the privacy policy only covers hosting at Hetzner, server log files and contact requests. A change that adds analytics, a CDN, embedded media, external fonts or another host needs a new privacy text in the same change.
 
 ## License
 
