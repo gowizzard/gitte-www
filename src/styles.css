@@ -562,6 +562,8 @@ a:focus-visible {
   background: #151517;
   color: var(--foreground);
   font-size: 0.875em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .prose pre {
@@ -606,7 +608,7 @@ a:focus-visible {
   background: #111113;
   color: var(--muted);
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -645,7 +647,7 @@ a:focus-visible {
 
 .prose th {
   color: var(--faint);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -680,7 +682,7 @@ a:focus-visible {
 .callout .callout__label {
   margin-bottom: 0.25rem;
   color: var(--tone);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -737,7 +739,7 @@ a:focus-visible {
 
 .pager__hint {
   color: var(--faint);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 @media (max-width: 78rem) {
@@ -828,5 +830,65 @@ a:focus-visible {
 
   .table:not(.table--keys) tr:last-child td:last-child {
     border-bottom: 0;
+  }
+}
+
+@media (max-width: 56rem) {
+  .prose pre:not(.code pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 56rem) {
+  .table--keys th,
+  .table--keys td {
+    padding-right: 0.5rem;
+    padding-left: 0.625rem;
+  }
+}
+
+@media (min-width: 22.5rem) {
+  .table--keys td:first-child {
+    width: 1%;
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .link,
+  .legal .back,
+  .topbar a,
+  .footer a,
+  .install__copy,
+  .code__copy {
+    position: relative;
+  }
+
+  .code__copy {
+    position: absolute;
+  }
+
+  .link::after,
+  .legal .back::after,
+  .topbar a::after,
+  .footer a::after,
+  .install__copy::after,
+  .code__copy::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.5rem;
+  }
+
+  .topbar__path a::after {
+    inset: -0.75rem -0.25rem;
+  }
+
+  .legal .back::after {
+    inset: -0.875rem -0.5rem;
+  }
+
+  .footer a::after {
+    inset: -0.25rem -0.5rem;
   }
 }
