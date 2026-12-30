@@ -1,5 +1,5 @@
 import { mkdir, rm } from "node:fs/promises";
-import { assets, favicon, fontFile, fontWeights, notFound, pages, robots, script, securityHeaders, socialImage, styles } from "./site";
+import { assets, docsScript, favicon, fontFile, fontWeights, notFound, pages, robots, script, securityHeaders, socialImage, styles, unindexedPaths } from "./site";
 
 function htaccess(): string {
   const headers = Object.entries(securityHeaders)
@@ -11,11 +11,17 @@ function htaccess(): string {
 ${headers}
 Header set Cache-Control "public, max-age=300"
 </FilesMatch>
-<FilesMatch "^app\\.[a-z0-9]+\\.(js|css)$|\\.woff2$">
+<FilesMatch "^(app|docs)\\.[a-z0-9]+\\.(js|css)$|\\.woff2$">
 Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>
 <FilesMatch "\\.(svg|jpg|txt)$">
 Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
+<If "%{REQUEST_URI} =~ m#^(${unindexedPaths.join("|")})(/|$)#">
+Header always set X-Robots-Tag "noindex"
+</If>
+<FilesMatch "^404\\.html$">
+Header always set X-Robots-Tag "noindex"
 </FilesMatch>
 </IfModule>
 `;
@@ -30,6 +36,7 @@ export async function build(directory: string): Promise<void> {
   }
   await write("/404.html", notFound);
   await write(assets.script, script);
+  await write(assets.docsScript, docsScript);
   await write(assets.styles, styles);
   await write("/favicon.svg", favicon);
   await write("/robots.txt", robots);

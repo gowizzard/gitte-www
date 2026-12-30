@@ -11,7 +11,7 @@
 
 This repository contains the entire source of [gitte.sh](https://gitte.sh). Gitte itself lives in [gowizzard/gitte](https://github.com/gowizzard/gitte).
 
-The site is one page: the Gitte logo as a moving ASCII drawing, the install command for Homebrew, and the legal pages `/imprint` and `/privacy`. It sets no cookies, has no tracking and loads nothing from third parties.
+The site has a landing page with the Gitte logo as a moving ASCII drawing and the install command for Homebrew, the documentation under `/docs`, and the legal pages `/imprint` and `/privacy`. It sets no cookies, has no tracking and loads nothing from third parties.
 
 > [!TIP]
 > Looking for Gitte itself? Install it with `brew install gowizzard/tap/gitte`.

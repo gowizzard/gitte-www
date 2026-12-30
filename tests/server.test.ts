@@ -80,6 +80,20 @@ test("the favicon is one local tile that follows the color scheme", async () => 
   expect(svg).not.toMatch(/<script\b/i);
 });
 
+test("the legal pages and errors ask search engines not to index them", async () => {
+  for (const path of ["/imprint", "/privacy", "/missing"]) {
+    const response = await get(path);
+    expect(response.headers.get("x-robots-tag"), path).toBe("noindex");
+    expect(await response.text(), path).toContain('<meta name="robots" content="noindex">');
+  }
+  for (const path of ["/", "/docs", "/docs/commands"]) {
+    const response = await get(path);
+    expect(response.headers.has("x-robots-tag"), path).toBe(false);
+    expect(await response.text(), path).not.toContain("noindex");
+  }
+  expect(await (await get("/robots.txt")).text()).not.toContain("Disallow");
+});
+
 test("every page carries the social preview with an absolute address", async () => {
   for (const path of ["/", "/imprint", "/privacy"]) {
     const html = await (await get(path)).text();
@@ -90,4 +104,24 @@ test("every page carries the social preview with an absolute address", async () 
   const response = await get("/social.jpg");
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("image/jpeg");
+});
+
+test("a documentation page marks itself in the graph and links to its neighbours", async () => {
+  const response = await get("/docs/committing");
+  expect(response.status).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('<a class="graph__commit" href="/docs/committing" aria-current="page">');
+  expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  expect(html).toContain('rel="prev" href="/docs/interface"');
+  expect(html).toContain('rel="next" href="/docs/branches"');
+  expect(html).toContain('<div class="table table--keys">');
+  expect(html.match(/<div/g)).toHaveLength(html.match(/<\/div>/g)?.length ?? 0);
+});
+
+test("documentation pages turn notes into callouts and shell blocks into copyable commands", async () => {
+  const html = await (await get("/docs")).text();
+  expect(html).toContain('<blockquote class="callout callout--note">');
+  expect(html).not.toContain("[!");
+  expect(html).toContain('<code data-command><span class="code__line">brew install gowizzard/tap/gitte</span></code>');
+  expect(html).toContain('<a rel="noopener" href="https://brew.sh">');
 });

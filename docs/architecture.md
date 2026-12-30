@@ -15,6 +15,16 @@ In the server only a registered route can be the target of a trailing-slash redi
 - The stylesheet is imported as text, not read from disk, so `bun run dev` reloads when it changes.
 - Pages are in `src/pages.ts` as template strings. The site has no framework because it has three pages and no state.
 
+## Documentation
+
+Decided on 2026-12-28: the documentation of Gitte lives on this site under `/docs`, as Markdown files in `src/docs/`. They were taken from the README of `gowizzard/gitte` and have to be updated by hand when it changes.
+
+- `src/docs.ts` lists the pages in sections and renders them at build time with `Bun.markdown`, so the site needs no Markdown package and the browser gets finished HTML. The order in that list is the order in the navigation and of the previous and next links.
+- After rendering, a few replacements adapt the HTML: `> [!NOTE]` blocks become callouts, tables get a wrapper to scroll or stack on phones, external links get `rel="noopener"`, and `bash` blocks get a prompt per line and a copy button. A table whose first heading is `Key` stays in two columns on phones, the others stack because their commands are long.
+- The navigation is drawn as a commit graph: every section is a branch label, every page a commit, the current page is the filled one. On phones it becomes one line that scrolls sideways.
+- Documentation pages load `src/docs-client.ts` instead of `src/client.ts`. It only activates the copy buttons and scrolls the current page into view in the navigation, so the logo animation is not loaded there. Without JavaScript the pages are complete.
+- Page changes fade with cross-document view transitions in the stylesheet, without script, and not with `prefers-reduced-motion`.
+
 ## ASCII logo
 
 The logo is not a video and not a list of recorded frames. Every frame is computed from the paths of the SVG logo.
@@ -37,5 +47,5 @@ A cell is 0.6em wide and 1.2em high, which is the cell of JetBrains Mono at a li
 Decided on 2026-12-27: production serves the files from `bun run build`, not the Bun server. Every page is the same for every visitor and the animation runs in the browser, so nothing has to be computed per request, and the web host needs neither Bun nor Node.js. Compression and cache lifetimes are left to the host.
 
 - `/imprint` and `/privacy` are written as `imprint/index.html` and `privacy/index.html`, so the addresses work on any host without rewrite rules. A host that serves folders redirects `/imprint` to `/imprint/`, the development server does the opposite.
-- `dist/.htaccess` tells Apache to serve `404.html` for unknown paths and sets the security headers of `src/site.ts` for HTML files only. It also sets the same cache lifetimes as the Bun server: five minutes for HTML, one year for the hashed assets and the fonts, one day for the favicon, the social image and `robots.txt`. The favicon must stay without the Content-Security-Policy, see above. A host that ignores `.htaccess` needs the same headers in its own configuration. Checked on 2026-12-28: behind an nginx that serves static files itself (Plesk calls this "Smart static files processing"), Apache still answers unknown paths with `404.html`, but the headers are dropped because nginx delivers the HTML files. Turn that option off for the domain, or set the headers in nginx.
+- `dist/.htaccess` tells Apache to serve `404.html` for unknown paths and sets the security headers of `src/site.ts` for HTML files only. It also sets the same cache lifetimes as the Bun server: five minutes for HTML, one year for the hashed assets and the fonts, one day for the favicon, the social image and `robots.txt`. The favicon must stay without the Content-Security-Policy, see above. Pages with `index: false` (the legal pages and the 404 page) also get `X-Robots-Tag: noindex`, by request path because every page file is called `index.html`. Checked on 2026-12-29 with a local Apache 2.4. A host that ignores `.htaccess` needs the same headers in its own configuration. Checked on 2026-12-28: behind an nginx that serves static files itself (Plesk calls this "Smart static files processing"), Apache still answers unknown paths with `404.html`, but the headers are dropped because nginx delivers the HTML files. Turn that option off for the domain, or set the headers in nginx.
 - The 404 page is one file for every unknown path, so it cannot contain the requested path. `src/client.ts` fills it in from `location.pathname` as text. Without JavaScript the page shows a placeholder.

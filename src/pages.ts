@@ -3,6 +3,7 @@ import { privacyPolicy } from "./privacy";
 
 export type Assets = {
   script: string;
+  docsScript: string;
   styles: string;
 };
 
@@ -15,13 +16,13 @@ type Document = {
   index?: boolean;
 };
 
-const REPOSITORY_URL = "https://github.com/gowizzard/gitte";
+export const REPOSITORY_URL = "https://github.com/gowizzard/gitte";
 const SITE_URL = "https://gitte.sh";
 const INSTALL_COMMAND = "brew install gowizzard/tap/gitte";
 const TAGLINE = "The Git client for the terminal, built for developers and AI agents.";
 const SOCIAL_ALT = "Gitte, the Git client for the terminal, with its logo drawn in ASCII characters";
 
-function layout(assets: Assets, document: Document): string {
+export function layout(assets: Assets, document: Document): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -98,7 +99,7 @@ ${logo()}
 <button class="install__copy" type="button" data-copy hidden aria-live="polite">copy</button>
 </div>
 <p class="note">Available on Homebrew for macOS and Linux.</p>
-<a class="link" href="${REPOSITORY_URL}" rel="noopener">GitHub &rarr;</a>
+<p class="links"><a class="link" href="/docs">Docs &rarr;</a><a class="link" href="${REPOSITORY_URL}" rel="noopener">GitHub &rarr;</a></p>
 </div>
 </main>`,
   });

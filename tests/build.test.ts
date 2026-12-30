@@ -9,7 +9,7 @@ afterAll(() => rm(directory, { recursive: true, force: true }));
 
 test("the static build contains every page and every file the pages refer to", async () => {
   await build(directory);
-  for (const page of ["index.html", "imprint/index.html", "privacy/index.html", "404.html"]) {
+  for (const page of ["index.html", "imprint/index.html", "privacy/index.html", "docs/index.html", "docs/commands/index.html", "404.html"]) {
     const html = await Bun.file(join(directory, page)).text();
     expect(html, page).toStartWith("<!doctype html>");
     for (const [, path] of html.matchAll(/(?:href|src)="(\/[^"/][^"]*\.[a-z0-9]+)"/g)) {
@@ -20,12 +20,25 @@ test("the static build contains every page and every file the pages refer to", a
   expect(await Bun.file(join(directory, "robots.txt")).text()).toContain("Allow: /");
 });
 
+test("the static build keeps the legal pages out of search engines", async () => {
+  await build(directory);
+  for (const page of ["imprint/index.html", "privacy/index.html", "404.html"]) {
+    expect(await Bun.file(join(directory, page)).text(), page).toContain('<meta name="robots" content="noindex">');
+  }
+  for (const page of ["index.html", "docs/index.html"]) {
+    expect(await Bun.file(join(directory, page)).text(), page).not.toContain("noindex");
+  }
+  const htaccess = await Bun.file(join(directory, ".htaccess")).text();
+  expect(htaccess).toContain('<If "%{REQUEST_URI} =~ m#^(/imprint|/privacy)(/|$)#">\nHeader always set X-Robots-Tag "noindex"');
+  expect(await Bun.file(join(directory, "robots.txt")).text()).not.toContain("Disallow");
+});
+
 test("the static build keeps the security policy for pages and leaves the favicon without it", async () => {
   await build(directory);
   const htaccess = await Bun.file(join(directory, ".htaccess")).text();
   expect(htaccess).toContain("ErrorDocument 404 /404.html");
   expect(htaccess).toContain('<FilesMatch "\\.html$">');
   expect(htaccess).toContain("default-src 'none'");
-  expect(htaccess).toContain('<FilesMatch "^app\\.[a-z0-9]+\\.(js|css)$|\\.woff2$">');
+  expect(htaccess).toContain('<FilesMatch "^(app|docs)\\.[a-z0-9]+\\.(js|css)$|\\.woff2$">');
   expect(htaccess).toContain('Header set Cache-Control "public, max-age=31536000, immutable"');
 });

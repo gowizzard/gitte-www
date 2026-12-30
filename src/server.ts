@@ -1,4 +1,4 @@
-import { assets, favicon, fontFile, notFound as notFoundHtml, pages, robots, script, securityHeaders, socialImage, styles } from "./site";
+import { assets, docsScript, favicon, fontFile, notFound as notFoundHtml, pages, robots, script, securityHeaders, socialImage, styles, unindexed } from "./site";
 
 const PRODUCTION = process.env.NODE_ENV === "production";
 const IMMUTABLE = "public, max-age=31536000, immutable";
@@ -30,7 +30,7 @@ function negotiated(body: string, status: number, headers: Record<string, string
 }
 
 function page(html: string, status = 200): Handler {
-  return negotiated(html, status, pageHeaders);
+  return negotiated(html, status, unindexed(html) ? { ...pageHeaders, "X-Robots-Tag": "noindex" } : pageHeaders);
 }
 
 function text(body: string, type: string, cache = IMMUTABLE): Handler {
@@ -46,10 +46,9 @@ function binary(body: ArrayBuffer, type: string, cache: string): Response {
 const notFound = page(notFoundHtml, 404);
 
 const routes = {
-  "/": page(pages["/"]),
-  "/imprint": page(pages["/imprint"]),
-  "/privacy": page(pages["/privacy"]),
+  ...Object.fromEntries(Object.entries(pages).map(([path, html]) => [path, page(html)])),
   [assets.script]: text(script, "text/javascript; charset=utf-8"),
+  [assets.docsScript]: text(docsScript, "text/javascript; charset=utf-8"),
   [assets.styles]: text(styles, "text/css; charset=utf-8"),
   "/fonts/jetbrains-mono-400.woff2": binary(await fontFile(400).arrayBuffer(), "font/woff2", IMMUTABLE),
   "/fonts/jetbrains-mono-700.woff2": binary(await fontFile(700).arrayBuffer(), "font/woff2", IMMUTABLE),
