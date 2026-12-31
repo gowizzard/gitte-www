@@ -23,10 +23,16 @@ export const assets: Assets = {
 
 export const securityHeaders = {
   "Content-Security-Policy":
-    "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Content-Type-Options": "nosniff",
 };
+
+export const speculationRulesPath = "/speculation-rules.json";
+export const speculationRules = JSON.stringify({
+  prefetch: [{ where: { href_matches: ["/", "/docs", "/docs/*"] }, eagerness: "immediate" }],
+});
+export const pageHeaders = { ...securityHeaders, "Speculation-Rules": `"${speculationRulesPath}"` };
 
 export const pages: Record<string, string> = {
   "/": homePage(assets),

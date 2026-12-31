@@ -1,11 +1,22 @@
 import { mkdir, rm } from "node:fs/promises";
-import { assets, docsScript, favicon, fontFile, fontWeights, notFound, pages, robots, script, securityHeaders, socialImage, styles, unindexedPaths } from "./site";
+import { assets, docsScript, favicon, fontFile, fontWeights, notFound, pageHeaders, pages, robots, script, socialImage, speculationRules, speculationRulesPath, styles, unindexedPaths } from "./site";
 
 function htaccess(): string {
-  const headers = Object.entries(securityHeaders)
-    .map(([name, value]) => `Header always set ${name} "${value}"`)
+  const headers = Object.entries(pageHeaders)
+    .map(([name, value]) => `Header always set ${name} "${value.replaceAll('"', '\\"')}"`)
     .join("\n");
   return `ErrorDocument 404 /404.html
+<IfModule mod_rewrite.c>
+DirectorySlash Off
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^(.+)$ $1/index.html [L]
+</IfModule>
+<Files "${speculationRulesPath.slice(1)}">
+ForceType application/speculationrules+json
+</Files>
 <IfModule mod_headers.c>
 <FilesMatch "\\.html$">
 ${headers}
@@ -14,7 +25,7 @@ Header set Cache-Control "public, max-age=300"
 <FilesMatch "^(app|docs)\\.[a-z0-9]+\\.(js|css)$|\\.woff2$">
 Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>
-<FilesMatch "\\.(svg|jpg|txt)$">
+<FilesMatch "\\.(svg|jpg|txt|json)$">
 Header set Cache-Control "public, max-age=86400"
 </FilesMatch>
 <If "%{REQUEST_URI} =~ m#^(${unindexedPaths.join("|")})(/|$)#">
@@ -40,6 +51,7 @@ export async function build(directory: string): Promise<void> {
   await write(assets.styles, styles);
   await write("/favicon.svg", favicon);
   await write("/robots.txt", robots);
+  await write(speculationRulesPath, speculationRules);
   await write("/social.jpg", socialImage());
   await write("/.htaccess", htaccess());
   for (const weight of fontWeights) {

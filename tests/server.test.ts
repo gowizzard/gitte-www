@@ -80,6 +80,15 @@ test("the favicon is one local tile that follows the color scheme", async () => 
   expect(svg).not.toMatch(/<script\b/i);
 });
 
+test("pages announce the rules for loading the next page ahead", async () => {
+  const page = await get("/docs");
+  expect(page.headers.get("speculation-rules")).toBe('"/speculation-rules.json"');
+  expect(page.headers.get("content-security-policy")).toContain("connect-src 'self'");
+  const rules = await get("/speculation-rules.json");
+  expect(rules.headers.get("content-type")).toBe("application/speculationrules+json");
+  expect((await rules.json()).prefetch[0].where.href_matches).toEqual(["/", "/docs", "/docs/*"]);
+});
+
 test("the legal pages and errors ask search engines not to index them", async () => {
   for (const path of ["/imprint", "/privacy", "/missing"]) {
     const response = await get(path);

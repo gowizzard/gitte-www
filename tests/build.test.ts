@@ -20,6 +20,18 @@ test("the static build contains every page and every file the pages refer to", a
   expect(await Bun.file(join(directory, "robots.txt")).text()).toContain("Allow: /");
 });
 
+test("the static build serves pages without a redirect and announces the pages to load ahead", async () => {
+  await build(directory);
+  const htaccess = await Bun.file(join(directory, ".htaccess")).text();
+  expect(htaccess).toContain("DirectorySlash Off");
+  expect(htaccess).toContain("RewriteRule ^(.+)$ $1/index.html [L]");
+  expect(htaccess).toContain('Header always set Speculation-Rules "\\"/speculation-rules.json\\""');
+  expect(htaccess).toContain('<Files "speculation-rules.json">\nForceType application/speculationrules+json');
+  const rules = await Bun.file(join(directory, "speculation-rules.json")).json();
+  expect(rules.prefetch[0].eagerness).toBe("immediate");
+  expect(rules.prefetch[0].where.href_matches).toEqual(["/", "/docs", "/docs/*"]);
+});
+
 test("the static build keeps the legal pages out of search engines", async () => {
   await build(directory);
   for (const page of ["imprint/index.html", "privacy/index.html", "404.html"]) {

@@ -1,4 +1,4 @@
-import { assets, docsScript, favicon, fontFile, notFound as notFoundHtml, pages, robots, script, securityHeaders, socialImage, styles, unindexed } from "./site";
+import { assets, docsScript, favicon, fontFile, notFound as notFoundHtml, pageHeaders as siteHeaders, pages, robots, script, socialImage, speculationRules, speculationRulesPath, styles, unindexed } from "./site";
 
 const PRODUCTION = process.env.NODE_ENV === "production";
 const IMMUTABLE = "public, max-age=31536000, immutable";
@@ -6,7 +6,7 @@ const IMMUTABLE = "public, max-age=31536000, immutable";
 const pageHeaders = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": PRODUCTION ? "public, max-age=300" : "no-store",
-  ...securityHeaders,
+  ...siteHeaders,
 };
 
 type Handler = (request: Request) => Response;
@@ -54,6 +54,7 @@ const routes = {
   "/fonts/jetbrains-mono-700.woff2": binary(await fontFile(700).arrayBuffer(), "font/woff2", IMMUTABLE),
   "/favicon.svg": text(favicon, "image/svg+xml", "public, max-age=86400"),
   "/social.jpg": binary(await socialImage().arrayBuffer(), "image/jpeg", "public, max-age=86400"),
+  [speculationRulesPath]: text(speculationRules, "application/speculationrules+json", "public, max-age=86400"),
   "/robots.txt": text(robots, "text/plain; charset=utf-8", "public, max-age=86400"),
 };
 

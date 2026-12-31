@@ -1,3 +1,5 @@
+import { prefetchOnIntent } from "./prefetch";
+
 document.querySelector('.graph [aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
@@ -20,3 +22,5 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")
     }
   });
 }
+
+prefetchOnIntent();

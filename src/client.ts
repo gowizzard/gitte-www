@@ -1,4 +1,5 @@
 import { render, type Frame } from "./ascii";
+import { prefetchOnIntent } from "./prefetch";
 
 const FRAME_INTERVAL = 1000 / 24;
 
@@ -66,3 +67,4 @@ if (copyButton && command) {
     }
   });
 }
+prefetchOnIntent();
