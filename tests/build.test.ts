@@ -3,6 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "../src/build";
+import { uncovered } from "../src/font";
+import { pages, notFound } from "../src/site";
 
 const directory = await mkdtemp(join(tmpdir(), "gitte-www-"));
 afterAll(() => rm(directory, { recursive: true, force: true }));
@@ -30,6 +32,27 @@ test("the static build serves pages without a redirect and announces the pages t
   const rules = await Bun.file(join(directory, "speculation-rules.json")).json();
   expect(rules.prefetch[0].eagerness).toBe("immediate");
   expect(rules.prefetch[0].where.href_matches).toEqual(["/", "/docs", "/docs/*"]);
+});
+
+test("the font contains every character the pages show", async () => {
+  const ramps = await Bun.file(join(import.meta.dir, "../src/ascii.ts")).text();
+  const literals = [...ramps.matchAll(/"([^"\\]*)"/g)].map(([, literal]) => literal).join("");
+  const text = [...Object.values(pages), notFound]
+    .join("")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&rarr;/g, "→")
+    .replace(/&larr;/g, "←")
+    .replace(/&copy;/g, "©")
+    .replace(/&[a-z]+;|&#\d+;/g, "");
+  expect(uncovered(text + literals)).toEqual([]);
+  expect(uncovered("é")).toEqual(["é"]);
+  await build(directory);
+  const html = await Bun.file(join(directory, "index.html")).text();
+  const [, font] = /rel="preload" href="(\/fonts\/jetbrains-mono\.[a-z0-9]+\.woff2)"/.exec(html) ?? [];
+  const file = Bun.file(join(directory, font ?? "missing"));
+  expect(new TextDecoder().decode((await file.arrayBuffer()).slice(0, 4))).toBe("wOF2");
+  expect(file.size).toBeLessThan(16000);
+  expect(html.match(/rel="preload"/g)).toHaveLength(1);
 });
 
 test("the static build keeps the legal pages out of search engines", async () => {

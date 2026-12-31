@@ -1,5 +1,5 @@
 import { mkdir, rm } from "node:fs/promises";
-import { assets, docsScript, favicon, fontFile, fontWeights, notFound, pageHeaders, pages, robots, script, socialImage, speculationRules, speculationRulesPath, styles, unindexedPaths } from "./site";
+import { assets, docsScript, favicon, fontFile, notFound, pageHeaders, pages, robots, script, socialImage, speculationRules, speculationRulesPath, styles, unindexedPaths } from "./site";
 
 function htaccess(): string {
   const headers = Object.entries(pageHeaders)
@@ -54,9 +54,7 @@ export async function build(directory: string): Promise<void> {
   await write(speculationRulesPath, speculationRules);
   await write("/social.jpg", socialImage());
   await write("/.htaccess", htaccess());
-  for (const weight of fontWeights) {
-    await write(`/fonts/jetbrains-mono-${weight}.woff2`, fontFile(weight));
-  }
+  await write(assets.font, fontFile());
 }
 
 if (import.meta.main) {

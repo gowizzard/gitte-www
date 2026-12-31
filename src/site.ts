@@ -1,9 +1,9 @@
 import { faviconSvg } from "./logo";
-import styles from "./styles.css" with { type: "text" };
+import rawStyles from "./styles.css" with { type: "text" };
 import { docsPages } from "./docs";
 import { homePage, imprintPage, notFoundPage, privacyPage, type Assets } from "./pages";
 
-const FONT_PACKAGE = "@fontsource/jetbrains-mono/files/jetbrains-mono-latin";
+const FONT_URL = "/fonts/jetbrains-mono.woff2";
 
 async function bundle(entrypoint: string): Promise<string> {
   const result = await Bun.build({ entrypoints: [`${import.meta.dir}/${entrypoint}`], target: "browser", minify: true });
@@ -13,9 +13,16 @@ async function bundle(entrypoint: string): Promise<string> {
 
 export const script = await bundle("client.ts");
 export const docsScript = await bundle("docs-client.ts");
-export { styles };
+
+export function fontFile() {
+  return Bun.file(`${import.meta.dir}/fonts/jetbrains-mono.woff2`);
+}
+
+const font = `/fonts/jetbrains-mono.${Bun.hash(await fontFile().arrayBuffer()).toString(36)}.woff2`;
+export const styles = rawStyles.replace(FONT_URL, font);
 
 export const assets: Assets = {
+  font,
   script: `/assets/app.${Bun.hash(script).toString(36)}.js`,
   docsScript: `/assets/docs.${Bun.hash(docsScript).toString(36)}.js`,
   styles: `/assets/app.${Bun.hash(styles).toString(36)}.css`,
@@ -49,11 +56,6 @@ export const unindexedPaths = Object.keys(pages).filter((path) => unindexed(page
 export const notFound = notFoundPage(assets);
 export const favicon = faviconSvg();
 export const robots = "User-agent: *\nAllow: /\n";
-export const fontWeights = [400, 700];
-
-export function fontFile(weight: number) {
-  return Bun.file(Bun.fileURLToPath(import.meta.resolve(`${FONT_PACKAGE}-${weight}-normal.woff2`)));
-}
 
 export function socialImage() {
   return Bun.file(`${import.meta.dir}/social.jpg`);

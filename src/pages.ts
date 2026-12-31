@@ -5,6 +5,7 @@ export type Assets = {
   script: string;
   docsScript: string;
   styles: string;
+  font: string;
 };
 
 type Document = {
@@ -43,10 +44,9 @@ ${document.index === false ? '<meta name="robots" content="noindex">\n' : ""}<me
 <meta property="og:image:alt" content="${SOCIAL_ALT}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${assets.font}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets.styles}">
-${document.script ? `<script type="module" src="${document.script}"></script>\n` : ""}</head>
+${document.script ? `<script type="module" src="${document.script}" fetchpriority="low"></script>\n` : ""}</head>
 <body>
 ${document.body}
 <footer class="footer">

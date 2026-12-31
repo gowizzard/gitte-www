@@ -16,6 +16,7 @@ Website of Gitte, the Git client for the terminal. Bun renders the landing page 
 - The site sets no cookies, has no tracking and loads nothing from third parties. Anything that changes this (analytics, a CDN, embedded media, external fonts, another host) needs a newly generated privacy text in the same change. The Content-Security-Policy in `src/site.ts` enforces it with `'self'` only.
 - `/imprint`, `/privacy` and the 404 page must stay out of search engines. They carry `<meta name="robots" content="noindex">` through `index: false` in `src/pages.ts` and the `X-Robots-Tag: noindex` header. Never add `Disallow` for them to `robots.txt`: a crawler that may not fetch a page never sees its `noindex`, and the address can still be listed.
 - Pages must answer without a redirect and the documentation is loaded ahead, see "Speed" in `docs/architecture.md`. Link to pages without a trailing slash.
+- A character outside ASCII that is new on a page must be added to `src/font.ts`, then run `bun scripts/subset-font.ts`, see `docs/architecture.md`.
 - No inline scripts and no inline styles, the Content-Security-Policy blocks them.
 - `src/ascii.ts` and `src/logo.ts` run on the server and in the browser. They must not use DOM or Bun APIs.
 - The characters of the ASCII ramps in `src/ascii.ts` are written into HTML without escaping. Do not add `<`, `>` or `&`.

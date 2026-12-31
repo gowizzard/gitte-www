@@ -10,9 +10,6 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {
-    "@fontsource/jetbrains-mono": "^6.0.1"
-  },
   "devDependencies": {
     "@types/bun": "latest",
     "typescript": "^7"
